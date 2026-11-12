@@ -11,7 +11,7 @@ function detectCircleCollision(player, obstacle, tolerance) {
     if (STATE.playerControl && !STATE.ship.immunity) {
         const dX = (player.x + player.radius) - (obstacle.x + obstacle.radius);
         const dY = (player.y + player.radius) - (obstacle.y + obstacle.radius);
-        const distanceToPlayer = Math.sqrt(dX ** 2 + dY ** 2) - tolerance;
+        const distanceToPlayer = Math.hypot(dX, dY) - tolerance;
         // pythagoras: (player centerX - obstacle centerX)^2 + (player centerY - obstacle centerY)^2
         if (distanceToPlayer <= player.radius + obstacle.radius) {
             return true;
@@ -41,11 +41,11 @@ export function detectBorderCollision(obj) {
 export function moveInRange(tolerance, obstacle, speed) {
     const dX = (STATE.ship.x + STATE.ship.radius) - (obstacle.x + obstacle.radius);
     const dY = (STATE.ship.y + STATE.ship.radius) - (obstacle.y + obstacle.radius);
-    
-    if (dX > tolerance / 4) { obstacle.x -=  speed; }
-    else if (dX < -tolerance / 4) { obstacle.x +=  speed; }
-    if (dY > tolerance / 4) { obstacle.y -=  speed; }
-    else if (dY < -tolerance / 4) { obstacle.y +=  speed; }
+
+    if (dX > tolerance / 4) { obstacle.x -= speed; }
+    else if (dX < -tolerance / 4) { obstacle.x += speed; }
+    if (dY > tolerance / 4) { obstacle.y -= speed; }
+    else if (dY < -tolerance / 4) { obstacle.y += speed; }
 }
 
 function detectAllCollisions() {
@@ -63,7 +63,7 @@ function detectAllCollisions() {
         STATE.score += STATE.scoreAmt; // TODO: refactor
         changeLevelUp();
         AUDIO.playSFX('pop');
-        
+
         STATE.asteroids.friend.greyAst.generate();
         STATE.ship.setImmune(300);
     }
@@ -72,12 +72,64 @@ function detectAllCollisions() {
         changeLevelUp();
         AUDIO.playSFX('pop');
         STATE.asteroids.friend.cheese.exist = false;
-        
+
         STATE.sDCount = 1;
         STATE.ship.speed = STATE.currentSpeed * (STATE.sDCount / 7);
+        STATE.ship.vx = 0;
+        STATE.ship.vy = 0;
 
         clearInterval(STATE.sDInterval);
         STATE.sDInterval = setInterval(sDCounter, 1000);
+    }
+}
+
+const shipTrailParticles = [];
+
+function emitShipTrail(previousX, previousY) {
+    const dx = STATE.ship.x - previousX;
+    const dy = STATE.ship.y - previousY;
+    const distance = Math.hypot(dx, dy);
+    if (distance === 0) return;
+
+    const directionX = dx / distance;
+    const directionY = dy / distance;
+    // 90 frames max, 18 min
+    const lifetime = Math.min(90, 18 + Math.floor(STATE.score / 10));
+
+    // Emit from behind the ship's movement direction.
+    const rearOffset = STATE.ship.width * 0.4;
+    const x = STATE.ship.x + STATE.ship.width / 2 - directionX * rearOffset;
+    const y = STATE.ship.y + STATE.ship.height / 2 - directionY * rearOffset;
+
+    shipTrailParticles.push({
+        x,
+        y,
+        vx: -directionX * 0.8 + (Math.random() - 0.5) * 0.5,
+        vy: -directionY * 0.8 + (Math.random() - 0.5) * 0.5,
+        age: 0,
+        lifetime,
+        radius: 5 + Math.random() * 5,
+    });
+}
+
+function drawShipTrail() {
+    for (let i = shipTrailParticles.length - 1; i >= 0; i--) {
+        const particle = shipTrailParticles[i];
+        particle.age++;
+
+        if (particle.age >= particle.lifetime) {
+            shipTrailParticles.splice(i, 1);
+            continue;
+        }
+
+        particle.x += particle.vx;
+        particle.y += particle.vy;
+
+        const opacity = 1 - particle.age / particle.lifetime;
+        ctx.fillStyle = `rgba(100, 220, 255, ${opacity})`;
+        ctx.beginPath();
+        ctx.arc(particle.x, particle.y, particle.radius * opacity, 0, Math.PI * 2);
+        ctx.fill();
     }
 }
 
@@ -158,6 +210,7 @@ function animate() { //game update
         then = now - (elapsed % fpsInterval); //reset timer
         ctx.clearRect(0, 0, canvas.width, canvas.height); //clear canvas to save memory
 
+        drawShipTrail();
         // display explosion (called on gameOver()) or selected skin (allowing rotation)
         if (STATE.ship.exploding && uiElementsHidable.skinsMenuScreen.classList.contains('hidden')) { // required for UI to work when opening skin menu
             // TODO: make a built-in draw function for ship explosion
@@ -171,7 +224,11 @@ function animate() { //game update
         }
 
         if (STATE.playerControl) {
+            const previousX = STATE.ship.x;
+            const previousY = STATE.ship.y;
             STATE.ship.move();
+            emitShipTrail(previousX, previousY);
+
             handleAsteroids(); // grey, red, cheese & plasma asteroids
             detectAllCollisions();
         }

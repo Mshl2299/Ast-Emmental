@@ -42,6 +42,8 @@ class Ship {
         this.radius = this.width / 2;
 
         this.speed = speed;
+        this.vx = 0;
+        this.vy = 0;
         this.showHitbox = showHitbox;
         this.allSkinsUnlocked = allSkinsUnlocked;
 
@@ -78,6 +80,22 @@ class Ship {
         ctx.drawImage(this.image, sX, sY, sW, sH, dX, dY, dW, dH);
     }
 
+    updateSpriteDirection(up, down, left, right) {
+        if (up) {
+            if (left) { this.frameX = 3; this.frameY = 1; }
+            else if (right) { this.frameX = 0; this.frameY = 1; }
+            else { this.frameX = 0; this.frameY = 0; }
+        } else if (down) {
+            if (left) { this.frameX = 2; this.frameY = 1; }
+            else if (right) { this.frameX = 1; this.frameY = 1; }
+            else { this.frameX = 2; this.frameY = 0; }
+        } else if (left) {
+            this.frameX = 3; this.frameY = 0;
+        } else if (right) {
+            this.frameX = 1; this.frameY = 0;
+        }
+    }
+
     resetDimensions() {
         this.width = 64;
         this.height = 64;
@@ -98,6 +116,8 @@ class Ship {
         this.resetDimensions();
         this.x = canvas.width / 2 - this.width / 2;
         this.y = canvas.height / 2 - this.height / 2;
+        this.vx = 0;
+        this.vy = 0;
         this.resetExplosion();
     }
 
@@ -110,47 +130,68 @@ class Ship {
         this.resetDimensions();
         this.x = 100;
         this.y = canvas.height / 2 - this.height / 2;
+        this.vx = 0;
+        this.vy = 0;
         this.resetExplosion();
     }
 
-    upPressed() { return ((keys['w'] || keys['ArrowUp']) && this.y > UI_DEFAULTS.SCOREBOARD_HEIGHT); }
-    downPressed() { return ((keys['s'] || keys['ArrowDown']) && this.y < canvas.height - this.height); }
-    leftPressed() { return ((keys['a'] || keys['ArrowLeft']) && this.x > 0); }
-    rightPressed() { return ((keys['d'] || keys['ArrowRight']) && this.x < canvas.width - this.width); }
-
     // Moves (x,y) position of ship and changes sprite to rotate
     move() {
-        const s = this.speed;
-        const diag = s / Math.sqrt(2);
+        const up = Boolean(keys["w"] || keys["ArrowUp"]);
+        const down = Boolean(keys["s"] || keys["ArrowDown"]);
+        const left = Boolean(keys["a"] || keys["ArrowLeft"]);
+        const right = Boolean(keys["d"] || keys["ArrowRight"]);
 
-        if (this.upPressed()) {
-            if (this.leftPressed()) {           // UP LEFT
-                this.x -= diag; this.y -= diag;
-                this.frameX = 3; this.frameY = 1;
-            } else if (this.rightPressed()) {   // UP RIGHT
-                this.x += diag; this.y -= diag;
-                this.frameX = 0; this.frameY = 1;
-            } else {                            // UP
-                this.y -= s;
-                this.frameX = 0; this.frameY = 0;
-            }
-        } else if (this.downPressed()) {
-            if (this.leftPressed()) {           // DOWN LEFT
-                this.x -= diag; this.y += diag;
-                this.frameX = 2; this.frameY = 1;
-            } else if (this.rightPressed()) {   // DOWN RIGHT
-                this.x += diag; this.y += diag;
-                this.frameX = 1; this.frameY = 1;
-            } else {                            // DOWN
-                this.y += s;
-                this.frameX = 2; this.frameY = 0;
-            }
-        } else if (this.leftPressed()) {
-            this.x -= s;
-            this.frameX = 3; this.frameY = 0;
-        } else if (this.rightPressed()) {
-            this.x += s;
-            this.frameX = 1; this.frameY = 0;
+        let inputX = Number(right) - Number(left);
+        let inputY = Number(down) - Number(up);
+        const inputLength = Math.hypot(inputX, inputY);
+
+        if (inputLength > 0) {
+            inputX /= inputLength;
+            inputY /= inputLength;
+
+            this.updateSpriteDirection(up, down, left, right);
+
+            const acceleration = this.speed * 0.18;
+            this.vx += inputX * acceleration;
+            this.vy += inputY * acceleration;
+        }
+
+        // Slow down gradually when no longer accelerating.
+        const friction = 0.96;
+        this.vx *= friction;
+        this.vy *= friction;
+
+        // Cap total speed, including diagonal drift.
+        const currentSpeed = Math.hypot(this.vx, this.vy);
+        if (currentSpeed > this.speed) {
+            const scale = this.speed / currentSpeed;
+            this.vx *= scale;
+            this.vy *= scale;
+        }
+
+        this.x += this.vx;
+        this.y += this.vy;
+
+        // Keep the ship inside the playable area and stop drift into a boundary.
+        const minY = UI_DEFAULTS.SCOREBOARD_HEIGHT;
+        const maxX = canvas.width - this.width;
+        const maxY = canvas.height - this.height;
+
+        if (this.x < 0) {
+            this.x = 0;
+            this.vx = 0;
+        } else if (this.x > maxX) {
+            this.x = maxX;
+            this.vx = 0;
+        }
+
+        if (this.y < minY) {
+            this.y = minY;
+            this.vy = 0;
+        } else if (this.y > maxY) {
+            this.y = maxY;
+            this.vy = 0;
         }
     }
 

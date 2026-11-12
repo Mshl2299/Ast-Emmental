@@ -1,29 +1,24 @@
 import { STATE, DEFAULT_STATE } from "./game/state.js";
 import { AUDIO } from "./audio.js";
 
-// Score thresholds
-let phases = [5, 10, 15, 25, 50, 75, 100, 150, 250, 500, 1000];
-// Maximum speeds
-let speeds = [DEFAULT_STATE.speed, 4, 5, 6, 7, 8, 9, 10, 11, 12];
-
 const GAME_PHASES_CONFIG = [
     {
-        scoreThreshold: 5,
+        scoreThreshold: 3,
         speed: 4,
         action: () => STATE.asteroids.enemy.redAst1.spawn()
     },
     {
-        scoreThreshold: 10,
+        scoreThreshold: 7,
         speed: 5,
         action: () => STATE.asteroids.enemy.redAst2.spawn()
     },
     {
-        scoreThreshold: 15,
+        scoreThreshold: 12,
         speed: 6,
         action: () => STATE.asteroids.enemy.redAst3.spawn()
     },
     {
-        scoreThreshold: 25,
+        scoreThreshold: 17,
         speed: 7,
         action: () => {
             runWhenNotSlowed(() => {
@@ -32,7 +27,7 @@ const GAME_PHASES_CONFIG = [
         }
     },
     {
-        scoreThreshold: 50,
+        scoreThreshold: 25,
         speed: 8,
         action: () => {
             runWhenNotSlowed(() => {
@@ -41,7 +36,7 @@ const GAME_PHASES_CONFIG = [
         }
     },
     {
-        scoreThreshold: 75,
+        scoreThreshold: 50,
         speed: 9,
         action: () => {
             if (!STATE.sDInterval && !STATE.unlocks.includes("snake")) {
@@ -51,7 +46,7 @@ const GAME_PHASES_CONFIG = [
         }
     },
     {
-        scoreThreshold: 100,
+        scoreThreshold: 75,
         speed: 10,
         action: () => {
             if (!STATE.sDInterval && !STATE.unlocks.includes("inverted")) {
@@ -61,7 +56,7 @@ const GAME_PHASES_CONFIG = [
         }
     },
     {
-        scoreThreshold: 150,
+        scoreThreshold: 100,
         speed: 11,
         action: () => {
             if (!STATE.sDInterval && !STATE.unlocks.includes("asteroid")) {
@@ -71,7 +66,7 @@ const GAME_PHASES_CONFIG = [
         }
     },
     {
-        scoreThreshold: 250,
+        scoreThreshold: 150,
         speed: 12,
         action: () => {
             if (!STATE.sDInterval) {
@@ -80,7 +75,7 @@ const GAME_PHASES_CONFIG = [
         }
     },
     {
-        scoreThreshold: 500,
+        scoreThreshold: 220,
         speedMultiplier: 1.1,
         action: () => {
             if (!STATE.sDInterval) {
