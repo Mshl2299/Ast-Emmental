@@ -1,7 +1,7 @@
 // Constructs and exports entities for game use
 
-import { Ship } from "./ship.js";
-import { Asteroid, Cheese } from "./asteroid.js";
+import { Ship } from "./Ship.js";
+import { Asteroid, Cheese } from "./Asteroid.js";
 import { CONFIG } from "../config.js";
 import { DEFAULT_STATE, STATE } from '../game/state.js';
 

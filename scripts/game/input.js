@@ -4,5 +4,9 @@
 // Keyboard inputs
 export let keys = [];
 
-window.addEventListener("keydown", function (e) { keys[e.key] = true; });
-window.addEventListener("keyup", function (e) { delete keys[e.key]; });
+window.addEventListener("keydown", (e) => { 
+    keys[e.key.toLowerCase()] = true; 
+});
+window.addEventListener("keyup", (e) => { 
+    delete keys[e.key.toLowerCase()]; 
+});

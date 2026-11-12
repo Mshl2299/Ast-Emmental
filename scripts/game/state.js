@@ -6,8 +6,10 @@
 export const DEFAULT_STATE = {
     score: 0,
     scoreAmt: 1,
-    level: 0,
     currentSpeed: 3,
+    layer: 0,
+    previousKeys: {},
+
     unlocks: ['alpha', 'beta', 'ufo'],
     scores: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
 }
@@ -16,6 +18,8 @@ export const STATE = {
     score: 0,
     scoreAmt: 1,
     currentSpeed: 3, // speed variable that will change TODO: base speed
+    layer: 0,
+    previousKeys: {},
 
     userInteracted: false, // audio autoplay
     playerControl: false, // player control & menu control
@@ -50,6 +54,8 @@ export function resetStartState() {
     });
 
     STATE.currentSpeed = DEFAULT_STATE.currentSpeed;
+    STATE.layer = DEFAULT_STATE.layer;
+    STATE.previousKeys = DEFAULT_STATE.previousKeys;
     STATE.ship.speed = STATE.currentSpeed;
     STATE.ship.immunity = false;
     STATE.ship.exploding = false;

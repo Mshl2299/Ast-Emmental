@@ -12,8 +12,8 @@ function detectCircleCollision(player, obstacle, tolerance) {
         const dX = (player.x + player.radius) - (obstacle.x + obstacle.radius);
         const dY = (player.y + player.radius) - (obstacle.y + obstacle.radius);
         const distanceToPlayer = Math.hypot(dX, dY) - tolerance;
-        // pythagoras: (player centerX - obstacle centerX)^2 + (player centerY - obstacle centerY)^2
-        if (distanceToPlayer <= player.radius + obstacle.radius) {
+        
+        if ((STATE.layer == obstacle.layer) && distanceToPlayer <= player.radius + obstacle.radius) {
             return true;
         }
         return false;

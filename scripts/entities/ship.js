@@ -137,10 +137,15 @@ class Ship {
 
     // Moves (x,y) position of ship and changes sprite to rotate
     move() {
-        const up = Boolean(keys["w"] || keys["ArrowUp"]);
-        const down = Boolean(keys["s"] || keys["ArrowDown"]);
-        const left = Boolean(keys["a"] || keys["ArrowLeft"]);
-        const right = Boolean(keys["d"] || keys["ArrowRight"]);
+        const up = Boolean(keys["w"] || keys["arrowup"]);
+        const down = Boolean(keys["s"] || keys["arrowdown"]);
+        const left = Boolean(keys["a"] || keys["arrowleft"]);
+        const right = Boolean(keys["d"] || keys["arrowright"]);
+        const swapLayer = (Boolean(keys[" "]) && !Boolean(STATE.previousKeys[" "]));
+
+        if (swapLayer) {
+            STATE.layer = (STATE.layer + 1) % 2;
+        }
 
         let inputX = Number(right) - Number(left);
         let inputY = Number(down) - Number(up);
@@ -193,6 +198,8 @@ class Ship {
             this.y = maxY;
             this.vy = 0;
         }
+
+        STATE.previousKeys = { ...keys };
     }
 
     // Changes ship sprite to an explosion and sets interval to auto cycle frames.

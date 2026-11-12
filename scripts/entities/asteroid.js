@@ -7,6 +7,7 @@ import { drawCircle } from "../utils.js";
 import { AUDIO } from "../audio.js";
 import { SPRITES_PATH } from "../ui/skins.js";
 import { UI_DEFAULTS } from "../ui/ui.js";
+import { STATE } from "../game/state.js";
 import { CONFIG } from "../config.js";
 
 export const AST_CONFIG = {
@@ -89,6 +90,7 @@ class Asteroid {
         this.genCount = 0;
         this.moving = false;
         this.exist = true;
+        this.layer = Math.round(Math.random());
     }
 
     update() {
@@ -120,7 +122,15 @@ class Asteroid {
         }
         if (CONFIG.showHitboxes) { drawCircle('red', this); };
 
-        ctx.drawImage(this.image, this.x, this.y, this.size, this.size);
+        if (STATE.layer == this.layer) {
+            ctx.drawImage(this.image, this.x, this.y, this.size, this.size);
+        } else {
+            ctx.save();
+            ctx.globalAlpha = 0.5;
+            ctx.drawImage(this.image, this.x, this.y, this.size, this.size);
+            ctx.restore();
+        }
+        
     }
 }
 
@@ -135,6 +145,5 @@ class Cheese extends Asteroid {
     }
 
 }
-
 
 export { Asteroid, Cheese }
