@@ -108,6 +108,51 @@ const musicData = {
             url: 'https://twitter.com/ZanderNoriega',
             src: 'assets/audio/theReconMissionZNoriega.mp3'
         },
+    ],
+    page3: [
+        {
+            icon: '&#127754',
+            title: 'Pycnocline',
+            artist: 'slim08',
+            url: 'https://audiomack.com/flyinglimbus',
+            src: 'assets/audio/Pycnocline.wav'
+        },
+        {
+            icon: '&#127754',
+            title: 'Pressure',
+            artist: 'slim08',
+            url: 'https://audiomack.com/flyinglimbus',
+            src: 'assets/audio/Pressure.wav'
+        },
+        {
+            icon: '&#127754',
+            title: 'Depths',
+            artist: 'slim08',
+            url: 'https://audiomack.com/flyinglimbus',
+            src: 'assets/audio/Depths.wav'
+        },
+        {
+            icon: '&#127754',
+            title: 'Zone',
+            artist: 'slim08',
+            url: 'https://audiomack.com/flyinglimbus',
+            src: 'assets/audio/Zone.wav'
+        },
+        {
+            icon: '&#127754',
+            title: 'Abyssal',
+            artist: 'slim08',
+            url: 'https://audiomack.com/flyinglimbus',
+            src: 'assets/audio/Abyssal.wav'
+        },
+        {
+            icon: '&#127754',
+            title: 'Nereus',
+            artist: 'slim08',
+            url: 'https://audiomack.com/flyinglimbus',
+            src: 'assets/audio/Nereus.mp3'
+        },
+        
     ]
 };
 
@@ -231,12 +276,14 @@ export function initMusicScreen() {
     const header = createMusicHeader();
     const page1 = createMusicPage(1, true);
     const page2 = createMusicPage(2);
-    const page3 = createMusicCreditsPage(3);
+    const page3 = createMusicPage(3);
+    const page4 = createMusicCreditsPage(4);
 
     musicScreen.appendChild(header);
     musicScreen.appendChild(page1);
     musicScreen.appendChild(page2);
     musicScreen.appendChild(page3);
+    musicScreen.appendChild(page4);
 
     musicMount.replaceChildren(musicScreen);
     addUIElementHidable('musicMenuScreen', musicScreen);
